@@ -540,10 +540,6 @@ private:
         return create_iterator(inserted_point);
     }
 
-    constexpr iterator create_iterator(const std::size_t offset_from_start) noexcept
-    {
-        return iterator{ReferenceProvider<false>{std::addressof(list()), offset_from_start}};
-    }
     [[nodiscard]] constexpr const_iterator create_const_iterator(
         const std::size_t offset_from_start) const noexcept
     {
@@ -605,12 +601,6 @@ private:
         }
     }
 
-    constexpr std::size_t index_of(const_iterator pos)
-    {
-        const auto& ref = pos.template private_reference_provider<ReferenceProvider<true>>();
-        return ref.current_index();
-    }
-
     constexpr void push_back_internal(const value_type& value)
     {
         list().emplace_back_and_return_index(value);
@@ -618,6 +608,20 @@ private:
     constexpr void push_back_internal(value_type&& value)
     {
         list().emplace_back_and_return_index(std::move(value));
+    }
+
+public:
+    // These are made public so everyone can use simple indices to reference the list
+
+    constexpr std::size_t index_of(const_iterator pos)
+    {
+        const auto& ref = pos.template private_reference_provider<ReferenceProvider<true>>();
+        return ref.current_index();
+    }
+
+    constexpr iterator create_iterator(const std::size_t offset_from_start) noexcept
+    {
+        return iterator{ReferenceProvider<false>{std::addressof(list()), offset_from_start}};
     }
 };
 
